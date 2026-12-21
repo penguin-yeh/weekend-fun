@@ -15,18 +15,21 @@ Local git repo = `site/` (branch `main`, Pages serves repo root; `.nojekyll` pre
 - `build_site.py` — renders pages + regenerates `index.html` (latest weekend + archive + hidden spots link).
 - `weekend_card.py` — the PNG card (separate; same JSON works).
 
-## Weekly routine
+## Weekly routine（2026-12-21 起：工具放在 repo 裡）
+Grok 交接後，建置工具搬進本 repo：`tools/build_site.py`、`tools/fetch_images.py`（會用到 `tools/ogimg.py`）、`tools/commons.py`，
+資料在 `data/`。頁面直接輸出在 repo 根目錄、圖片在 `img/`（原本 box 上的 `site/` 就是 repo 根目錄）。在 repo 根目錄執行：
 ```bash
-cd /workspace/weekend-fun
-# 1. write data/2026-11-07.json (events with url + slug [+ image_src])
-python3 fetch_images.py data/2026-11-07.json     # fills "image"; prints placeholders
-# 2. eyeball site/img/2026-11-07-*.jpg — never keep a photo of a different place
-python3 build_site.py data/2026-11-07.json       # writes site/2026-11-07.html + index.html
-cd site && git add -A && git commit -m "weekend 2026-11-07" && git push origin main
-# 3. wait ~1 min, then: curl -sI https://penguin-yeh.github.io/weekend-fun/2026-11-07.html
+# 1. 寫 data/2026-11-07.json（每則 url + slug [+ image_src]）
+python3 tools/fetch_images.py data/2026-11-07.json   # 填 "image"；印出佔位圖清單
+# 2. 看過 img/2026-11-07-*.jpg — 不要留別的地方的照片
+python3 tools/build_site.py data/2026-11-07.json     # 寫 2026-11-07.html + index.html
+python3 tools/build_site.py --concerts               # 依 data/concerts.json 重建 concerts.html（+ index）
+python3 scripts/add_week_nav.py                      # 週數導覽（sync-main.yml 也會自動補跑）
+git add data/ img/ 2026-11-07.html index.html concerts.html && git commit -m "weekend 2026-11-07" && git push origin main
+# 3. 等約 1 分鐘：curl -sI https://penguin-yeh.github.io/weekend-fun/2026-11-07.html
 ```
-`python3 build_site.py` with no args rebuilds every page from `data/`.
-`python3 build_site.py --spots data/hidden-spots.json` rebuilds the hidden-spots page.
+- 只建這次的那一期，不要不帶參數重建全部（舊頁會被重新產生）。
+- `data/` 缺 2026-12-19.json（Grok 備份沒有），`build_site.py` 會從 2026-12-19.html 的標題補進首頁往期清單。
 
 ## 設計（v2，2026-10）
 雜誌風 editorial 版面：大封面＋襯線大標題（Noto Serif TC 900 + Fraunces）、紙色底、細線分隔、左右交錯的編號條目（01、02…）、sticky 文字篩選列、捲動淡入（尊重 prefers-reduced-motion）。私藏景點頁用苔綠／石色的安靜配色。
